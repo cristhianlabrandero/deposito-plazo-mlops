@@ -35,3 +35,37 @@ stages:
       hash: md5
       md5: ef21b82251d3a61aaffe736a1e753ed8
       size: 1810
+  entrenar:
+    cmd: python src/entrenar.py && python src/registrar_modelo.py && python 
+      src/exportar_modelo.py
+    deps:
+    - path: datos/prueba.csv
+      hash: md5
+      md5: f8428bc1786fe943a03f92f3a48968ff
+      size: 950622
+    - path: datos/referencia.csv
+      hash: md5
+      md5: 5b7dfbe720631fae6687fda6deba3a17
+      size: 3801403
+    - path: src/config.py
+      hash: md5
+      md5: 99cdbc4a41f1b415cd5fb264a9052cd8
+      size: 2942
+    - path: src/entrenar.py
+      hash: md5
+      md5: 77f9b1cd6df5601b39a7322d87d7ad17
+      size: 6348
+    - path: src/exportar_modelo.py
+      hash: md5
+      md5: 09af3fb36140df8ec693a168d0da4897
+      size: 1960
+    - path: src/registrar_modelo.py
+      hash: md5
+      md5: fcaaef3281e7ea8aebd87bd51e75872c
+      size: 3454
+    outs:
+    - path: modelo
+      hash: md5
+      md5: b738b343f2baeba193f02241a5c8878e.dir
+      size: 1033013
+      nfiles: 8
