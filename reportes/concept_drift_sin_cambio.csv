@@ -1,0 +1,11 @@
+lote,roc_auc,fraccion_cambiada,bajo_umbral,alarma
+1,0.8175,0.0,False,False
+2,0.8061,0.0,False,False
+3,0.8075,0.0,False,False
+4,0.8408,0.0,False,False
+5,0.75,0.0,True,False
+6,0.7872,0.0,False,False
+7,0.8039,0.0,False,False
+8,0.8,0.0,False,False
+9,0.8279,0.0,False,False
+10,0.7979,0.0,False,False
