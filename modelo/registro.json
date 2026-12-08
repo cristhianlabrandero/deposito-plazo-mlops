@@ -1,0 +1,18 @@
+{
+  "referencia": "models:/deposito-plazo@produccion",
+  "nombre": "deposito-plazo",
+  "alias": "produccion",
+  "version": 2,
+  "run_id": "3c196b65ab3547b79071d99a799dadd0",
+  "run_name": "boosting-lr0.05",
+  "experimento": "deposito-plazo",
+  "metricas": {
+    "roc_auc": 0.8031,
+    "pr_auc": 0.461,
+    "accuracy": 0.9001,
+    "precision": 0.6667,
+    "recall": 0.2263,
+    "f1": 0.3379
+  },
+  "exportado": "2026-12-08 01:48 UTC"
+}
