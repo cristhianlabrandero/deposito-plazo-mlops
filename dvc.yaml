@@ -1,0 +1,35 @@
+# Pipeline de datos y entrenamiento versionado con DVC.
+# Uso: dvc repro   (solo vuelve a ejecutar las etapas cuyas dependencias cambiaron)
+# Ver el grafo: dvc dag
+stages:
+  preparar:
+    cmd: python src/preparar_datos.py
+    deps:
+      - datos/bank_marketing.csv
+      - src/preparar_datos.py
+      - src/config.py
+    outs:
+      - datos/referencia.csv
+      - datos/prueba.csv
+
+  validar:
+    cmd: python src/validar_datos.py datos/referencia.csv
+    deps:
+      - datos/referencia.csv
+      - src/validar_datos.py
+
+  entrenar:
+    # Entrena los 6 runs en MLflow, registra las mejores versiones y exporta la de producción.
+    cmd: python src/entrenar.py && python src/registrar_modelo.py && python src/exportar_modelo.py
+    deps:
+      - datos/referencia.csv
+      - datos/prueba.csv
+      - src/entrenar.py
+      - src/registrar_modelo.py
+      - src/exportar_modelo.py
+      - src/config.py
+    outs:
+      # El modelo exportado queda también en Git (cache: false) para que el
+      # pipeline de CI/CD pueda construir la imagen sin acceso al almacén de DVC.
+      - modelo:
+          cache: false
