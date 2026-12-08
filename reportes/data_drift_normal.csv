@@ -1,0 +1,20 @@
+variable,tipo,prueba,estadistico,p_valor,umbral,estado
+age,numérica,KS,0.0176,0.5984916662110726,p < 0.0011,verde
+campaign,numérica,KS,0.0108,0.9779228060579597,p < 0.0011,verde
+pdays,numérica,KS,0.0052,0.9999999993453977,p < 0.0011,verde
+previous,numérica,KS,0.0063,0.9999989605447741,p < 0.0011,verde
+emp_var_rate,numérica,KS,0.0073,0.9999471029704416,p < 0.0011,verde
+cons_price_idx,numérica,KS,0.0128,0.9148762990690559,p < 0.0011,verde
+cons_conf_idx,numérica,KS,0.0176,0.5960141745760286,p < 0.0011,verde
+euribor3m,numérica,KS,0.0137,0.8670469718491378,p < 0.0011,verde
+nr_employed,numérica,KS,0.0074,0.9999334407344206,p < 0.0011,verde
+job,categórica,PSI,0.0071,,PSI > 0.25,verde
+marital,categórica,PSI,0.003,,PSI > 0.25,verde
+education,categórica,PSI,0.011,,PSI > 0.25,verde
+default,categórica,PSI,0.0006,,PSI > 0.25,verde
+housing,categórica,PSI,0.0003,,PSI > 0.25,verde
+loan,categórica,PSI,0.0,,PSI > 0.25,verde
+contact,categórica,PSI,0.0009,,PSI > 0.25,verde
+month,categórica,PSI,0.0028,,PSI > 0.25,verde
+day_of_week,categórica,PSI,0.0026,,PSI > 0.25,verde
+poutcome,categórica,PSI,0.0007,,PSI > 0.25,verde
