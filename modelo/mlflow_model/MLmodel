@@ -1,0 +1,55 @@
+artifact_path: file:///C:/Users/CRISTHIAN/Documents/Modulo%2013%20-%20MLOPS/proyecto%20final%20v1/deposito-plazo-mlops/mlartifacts/deposito-plazo/models/m-1174e93ae0904a03b0b25bd971b07bfb/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.12.10
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types:
+    - sklearn.tree._tree.Tree
+    - sklearn.ensemble._hist_gradient_boosting.binning._BinMapper
+    - sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor
+    - sklearn._loss.link.LogitLink
+    - sklearn._loss.link.Interval
+    - sklearn._loss.loss.HalfBinomialLoss
+    - sklearn._loss._loss.CyHalfBinomialLoss
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-1174e93ae0904a03b0b25bd971b07bfb
+model_size_bytes: 1029379
+model_uuid: m-1174e93ae0904a03b0b25bd971b07bfb
+prompts: null
+run_id: 3c196b65ab3547b79071d99a799dadd0
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "long", "name": "age", "required": true}, {"type": "long", "name":
+    "campaign", "required": true}, {"type": "long", "name": "pdays", "required": true},
+    {"type": "long", "name": "previous", "required": true}, {"type": "double", "name":
+    "emp_var_rate", "required": true}, {"type": "double", "name": "cons_price_idx",
+    "required": true}, {"type": "double", "name": "cons_conf_idx", "required": true},
+    {"type": "double", "name": "euribor3m", "required": true}, {"type": "double",
+    "name": "nr_employed", "required": true}, {"type": "string", "name": "job", "required":
+    true}, {"type": "string", "name": "marital", "required": true}, {"type": "string",
+    "name": "education", "required": true}, {"type": "string", "name": "default",
+    "required": true}, {"type": "string", "name": "housing", "required": true}, {"type":
+    "string", "name": "loan", "required": true}, {"type": "string", "name": "contact",
+    "required": true}, {"type": "string", "name": "month", "required": true}, {"type":
+    "string", "name": "day_of_week", "required": true}, {"type": "string", "name":
+    "poutcome", "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1,
+    2]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-08 01:48:14.853656'

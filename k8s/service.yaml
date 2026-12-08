@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: deposito-plazo-api
+  namespace: deposito-plazo
+spec:
+  type: NodePort # accesible desde fuera del clúster por un puerto del nodo
+  selector:
+    app: deposito-plazo-api # reparte las peticiones entre todos los pods con esta etiqueta
+  ports:
+    - port: 80 # puerto del service dentro del clúster
+      targetPort: 8000 # puerto del contenedor
+      nodePort: 30080 # puerto local: http://localhost:30080 (Docker Desktop en modo kubeadm)

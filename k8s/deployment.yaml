@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deposito-plazo-api
+  namespace: deposito-plazo
+  labels:
+    app: deposito-plazo-api
+spec:
+  replicas: 3 # estado deseado: tres réplicas del servicio de inferencia
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1 # como máximo 1 pod extra durante una actualización
+      maxUnavailable: 0 # nunca bajar de 3 pods disponibles
+  selector:
+    matchLabels:
+      app: deposito-plazo-api
+  template:
+    metadata:
+      labels:
+        app: deposito-plazo-api
+    spec:
+      containers:
+        - name: api
+          image: deposito-plazo-api:1.0 # imagen construida con el Dockerfile del repositorio
+          imagePullPolicy: IfNotPresent # usa la imagen local (no hay registro remoto)
+          ports:
+            - containerPort: 8000
+          env:
+            - name: POD_NAME # Kubernetes completa el nombre del pod (se devuelve en cada respuesta)
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          resources:
+            requests: # lo que se reserva para cada réplica
+              cpu: "100m"
+              memory: "256Mi"
+            limits: # lo máximo que puede consumir
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe: # ¿está listo para recibir tráfico del service?
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe: # ¿sigue funcionando? si falla 3 veces, se reinicia
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 3

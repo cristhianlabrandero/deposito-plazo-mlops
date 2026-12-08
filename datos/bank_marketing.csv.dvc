@@ -1,0 +1,12 @@
+md5: 462b4ae6ba66932b1b376180f3216da3
+frozen: true
+deps:
+- checksum: '"4840c16bf51951d595b7e90faa35b28c5339e17410446f4e6a21a2d9a9bb2874"'
+  size: 4866213
+  hash: md5
+  path: https://raw.githubusercontent.com/mesfind/datasets/master/banking.csv
+outs:
+- md5: 3f763257a2f0e207753c24a3a456c600
+  size: 4866213
+  hash: md5
+  path: bank_marketing.csv
