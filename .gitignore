@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# Registro local de MLflow: se regenera con src/entrenar.py y src/registrar_modelo.py
+mlflow.db
+mlartifacts/
+mlruns/
+# Lotes simulados
+datos/lotes/
+# Los CSV de datos/ los versiona DVC (datos/.gitignore lo genera DVC)
