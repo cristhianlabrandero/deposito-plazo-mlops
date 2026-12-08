@@ -1,0 +1,4 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: deposito-plazo # espacio de nombres propio del proyecto
