@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Depósito a plazo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f3f6fa; color: #1f2933; margin: 0; }
+    main { max-width: 760px; margin: 32px auto; padding: 0 16px; }
+    .tarjeta { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 2px 8px #0001; margin-bottom: 16px; }
+    h1 { font-size: 1.4rem; margin: 0 0 4px; }
+    h2 { font-size: 1rem; margin: 0 0 12px; color: #1f4e79; }
+    .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 14px; }
+    label { font-size: .8rem; color: #52606d; display: flex; flex-direction: column; gap: 4px; }
+    input, select { font: inherit; padding: 6px 8px; border: 1px solid #cbd2d9; border-radius: 6px; }
+    button { font: inherit; padding: 10px 18px; border: 0; border-radius: 8px; background: #1f4e79; color: #fff; cursor: pointer; margin-right: 8px; }
+    button.secundario { background: #e4e7eb; color: #1f2933; }
+    .resultado { font-size: 2.6rem; font-weight: 700; color: #1f4e79; margin: 4px 0; }
+    .pequeno { font-size: .85rem; color: #52606d; line-height: 1.6; }
+    .error { color: #b42318; }
+    table { border-collapse: collapse; font-size: .85rem; margin-top: 8px; }
+    td, th { border-bottom: 1px solid #e4e7eb; padding: 4px 12px 4px 0; text-align: left; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="tarjeta">
+    <h1>Depósito a plazo</h1>
+    <p class="pequeno">Probabilidad de que un cliente contrate un depósito a plazo después de una campaña telefónica.
+      La interfaz consume la API del servicio desplegado en Kubernetes.</p>
+  </div>
+
+  <form id="formulario" class="tarjeta">
+    <h2>Datos del cliente y de la campaña</h2>
+    <div class="grilla" id="campos"></div>
+    <p style="margin-top:16px">
+      <button type="submit">Predecir</button>
+      <button type="button" class="secundario" id="rafaga">Enviar 20 peticiones</button>
+    </p>
+  </form>
+
+  <div class="tarjeta">
+    <h2>Resultado</h2>
+    <p class="resultado" id="probabilidad">—</p>
+    <p class="pequeno" id="detalle">Complete el formulario y presione «Predecir».</p>
+    <div id="reparto"></div>
+  </div>
+
+  <div class="tarjeta pequeno">
+    <h2>Modelo desplegado</h2>
+    <span id="modelo">cargando…</span>
+  </div>
+</main>
+
+<script>
+  // Campos del formulario: [nombre, etiqueta, opciones o tipo, valor inicial]
+  const CAMPOS = [
+    ["age", "Edad", "number", 35],
+    ["job", "Ocupación", ["admin.", "blue-collar", "entrepreneur", "housemaid", "management", "retired", "self-employed", "services", "student", "technician", "unemployed", "unknown"], "admin."],
+    ["marital", "Estado civil", ["divorced", "married", "single", "unknown"], "married"],
+    ["education", "Educación", ["basic.4y", "basic.6y", "basic.9y", "high.school", "illiterate", "professional.course", "university.degree", "unknown"], "university.degree"],
+    ["default", "Crédito en mora", ["no", "yes", "unknown"], "no"],
+    ["housing", "Crédito de vivienda", ["no", "yes", "unknown"], "yes"],
+    ["loan", "Crédito personal", ["no", "yes", "unknown"], "no"],
+    ["contact", "Medio de contacto", ["cellular", "telephone"], "cellular"],
+    ["month", "Mes del contacto", ["mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], "may"],
+    ["day_of_week", "Día del contacto", ["mon", "tue", "wed", "thu", "fri"], "thu"],
+    ["campaign", "Contactos en la campaña", "number", 1],
+    ["pdays", "Días desde el último contacto (999 = nunca)", "number", 999],
+    ["previous", "Contactos previos", "number", 0],
+    ["poutcome", "Resultado de la campaña anterior", ["failure", "nonexistent", "success"], "nonexistent"],
+    ["emp_var_rate", "Variación del empleo", "number", -1.8],
+    ["cons_price_idx", "Índice de precios", "number", 92.893],
+    ["cons_conf_idx", "Confianza del consumidor", "number", -46.2],
+    ["euribor3m", "Euribor 3 meses", "number", 1.299],
+    ["nr_employed", "Número de empleados", "number", 5099.1],
+  ];
+
+  const contenedor = document.getElementById("campos");
+  for (const [nombre, etiqueta, tipo, valor] of CAMPOS) {
+    const label = document.createElement("label");
+    label.textContent = etiqueta;
+    let control;
+    if (Array.isArray(tipo)) {
+      control = document.createElement("select");
+      for (const opcion of tipo) control.add(new Option(opcion, opcion, false, opcion === valor));
+    } else {
+      control = document.createElement("input");
+      control.type = "number"; control.step = "any"; control.value = valor;
+    }
+    control.name = nombre;
+    label.appendChild(control);
+    contenedor.appendChild(label);
+  }
+
+  function leerFormulario() {
+    const datos = {};
+    for (const [nombre, , tipo] of CAMPOS) {
+      const valor = document.querySelector(`[name=${nombre}]`).value;
+      datos[nombre] = Array.isArray(tipo) ? valor : Number(valor);
+    }
+    return datos;
+  }
+
+  async function pedirPrediccion(datos) {
+    const respuesta = await fetch("/api/predecir", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(datos), cache: "no-store",
+    });
+    const cuerpo = await respuesta.json();
+    if (!respuesta.ok) throw new Error(cuerpo.detail.map(e => `${e.loc.at(-1)}: ${e.msg}`).join(" · "));
+    return cuerpo;
+  }
+
+  document.getElementById("formulario").addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    const detalle = document.getElementById("detalle");
+    try {
+      const r = await pedirPrediccion(leerFormulario());
+      document.getElementById("probabilidad").textContent = `${(r.probabilidad * 100).toFixed(1)} %`;
+      detalle.className = "pequeno";
+      detalle.textContent = `${r.contrata ? "Probable que contrate" : "Poco probable que contrate"} · ` +
+        `atendido por el pod ${r.pod} · modelo versión ${r.modelo_version}`;
+    } catch (error) {
+      detalle.className = "pequeno error";
+      detalle.textContent = `Petición rechazada: ${error.message}`;
+    }
+  });
+
+  // Envía varias peticiones y cuenta qué pod respondió cada una.
+  document.getElementById("rafaga").addEventListener("click", async () => {
+    const conteo = {};
+    const datos = leerFormulario();
+    for (let i = 0; i < 20; i++) {
+      const r = await pedirPrediccion(datos);
+      conteo[r.pod] = (conteo[r.pod] || 0) + 1;
+    }
+    const filas = Object.entries(conteo).map(([pod, n]) => `<tr><td>${pod}</td><td>${n}</td></tr>`).join("");
+    document.getElementById("reparto").innerHTML =
+      `<table><tr><th>Pod</th><th>Peticiones</th></tr>${filas}</table>`;
+  });
+
+  async function cargarModelo() {
+    const m = await (await fetch("/api/modelo")).json();
+    document.getElementById("modelo").innerHTML =
+      `Registro: <code>${m.referencia}</code> → versión <strong>${m.version}</strong><br>` +
+      `Run de MLflow: ${m.run_name} (${m.run_id.slice(0, 8)}) · ROC AUC ${m.metricas.roc_auc}`;
+  }
+  cargarModelo();
+</script>
+</body>
+</html>
